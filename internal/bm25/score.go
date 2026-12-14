@@ -14,7 +14,7 @@ func (bm_index *BM25Index) GetBM25Score(query_tokens []string) BM25Scores {
 
 	scores := make(BM25Scores)
 
-	if (bm_index.total_docs == 0) {
+	if (bm_index.totalDocs == 0) {
 		return scores
 	}
 
@@ -30,11 +30,16 @@ func (bm_index *BM25Index) GetBM25Score(query_tokens []string) BM25Scores {
 		}
 
 		// inverse document frequency score Robertson-Sparck Jones IDF
-		n_t := float64(len(index[term]))
+		n_t := float64(bm_index.inIndexNt[term])
 		idf_score := math.Log( ( float64(total_docs) - n_t + 0.5 )/( n_t + 0.5 ) + 1 )
 
 
 		for _, docFreq := range index[term] {
+			// neglect tombstones
+			if (docFreq.tombstone) {
+				continue
+			}
+
 			// document's length
 			D := doc_lengths[docFreq.DocID]
 			term_freq := docFreq.TermFreq
