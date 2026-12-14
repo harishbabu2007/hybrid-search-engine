@@ -2,22 +2,26 @@ package bm25
 
 import "math"
 
-var (
-	norm_b = 0.75
-	tf_k1 = 1.2
-)
+const norm_b = 0.75
+const tf_k1 = 1.2
 
 type BM25Scores map[uint32]float64
 
 
-func GetBM25Score(query_tokens []string, bm_index *BM25Index) BM25Scores {
+func (bm_index *BM25Index) GetBM25Score(query_tokens []string) BM25Scores {
+	bm_index.mu.RLock()
+	defer bm_index.mu.RUnlock()
+
 	scores := make(BM25Scores)
 
-	index := bm_index.in_index
-	total_docs := len(bm_index.doc_lengths)
-	doc_lengths := bm_index.doc_lengths
-	avg_doc_length := bm_index.avg_doc_length
-	term_freqs := bm_index.term_freqs
+	if (bm_index.total_docs == 0) {
+		return scores
+	}
+
+	index := bm_index.inIndex
+	total_docs := len(bm_index.docLengths)
+	doc_lengths := bm_index.docLengths
+	avg_doc_length := bm_index.avgDocLength
 
 
 	for _, term := range query_tokens {
@@ -33,12 +37,13 @@ func GetBM25Score(query_tokens []string, bm_index *BM25Index) BM25Scores {
 		for _, docFreq := range index[term] {
 			// document's length
 			D := doc_lengths[docFreq.DocID]
+			term_freq := docFreq.TermFreq
 			
 			// length normalization factor
-			len_norm_factor := 1 - norm_b + norm_b*float64(D/avg_doc_length)
+			len_norm_factor := 1 - norm_b + norm_b*(float64(D)/avg_doc_length)
 
 			// term frequency component
-			tf_component := ( float64(term_freqs[term])*(tf_k1 + 1) ) / ( float64(term_freqs[term]) + tf_k1*len_norm_factor )
+			tf_component := ( float64(term_freq)*(tf_k1 + 1) ) / ( float64(term_freq) + tf_k1*len_norm_factor )
 			
 			scores[docFreq.DocID] += idf_score*tf_component
 		}

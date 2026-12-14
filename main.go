@@ -8,9 +8,7 @@ import (
 
 func main(){
 	corpus := []string {
-		"Hi! my name is Harish",
-		"im currently, Running and Driving.. and i drove my car",
-		"The code is [coming][going]",
+		"drive driving drived",
 	}
 
 	for _, text := range corpus {
