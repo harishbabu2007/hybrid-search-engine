@@ -5,7 +5,7 @@ import "math"
 const norm_b = 0.75
 const tf_k1 = 1.2
 
-type BM25Scores map[uint32]float64
+type BM25Scores map[uint32]float64   // doc_id to score
 
 
 func (bm_index *BM25Index) GetBM25Score(query_tokens []string) BM25Scores {

@@ -14,13 +14,13 @@ type DocFreqs struct {
 }
 
 
-type InvertedIndex 		map[string][]DocFreqs
-type InvertedIndexSide	map[string]uint32
-type DocumentLengths 	map[uint32]uint64
+type InvertedIndex 		map[string][]DocFreqs  // term to doc freqs
+type InvertedIndexSide	map[string]uint32      // term to how many docs have it
+type DocumentLengths 	map[uint32]uint64      // doc_id to length of document
 
 type BM25Index struct {
 	inIndex 		InvertedIndex
-	inIndexNt		InvertedIndexSide
+	inIndexNt		InvertedIndexSide  // saves me to loop through the inIndex for doc count
 
 	docLengths   	DocumentLengths
 
@@ -125,12 +125,13 @@ func (index* BM25Index) UpdateDocumentFromIndex(doc_id uint32, text_tokens []str
 		return nilTextError
 	}
 	
+	// delete
 	err := index.DeleteDocumentFromIndex(doc_id)
 	if (err != nil) {
 		return err
 	}
 
-	// write lock
+	// add the same 
 	err = index.AddNewDocumentToIndex(doc_id, text_tokens)
 	if (err != nil) {
 		return err
